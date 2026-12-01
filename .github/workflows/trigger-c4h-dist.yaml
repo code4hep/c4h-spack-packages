@@ -4,6 +4,8 @@ on:
     branches: [main]
 jobs:
   dispatch:
+    # Only in the upstream repository; forks have no dispatch token.
+    if: github.repository_owner == 'code4hep'
     runs-on: ubuntu-latest
     container: almalinux:9
     steps:
