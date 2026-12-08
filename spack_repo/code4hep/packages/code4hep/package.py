@@ -16,7 +16,7 @@ class Code4hep(CMakePackage):
 
     #license("")
     version("main", branch="main")
-    version("2026-10-09", commit="628f3172203e1b3e6602fdbe6c9f35f6df657e9b")
+    version("2026-12-08", commit="dc304ad92829d92a34de5ce180f46e1257d528c2")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -39,8 +39,7 @@ class Code4hep(CMakePackage):
 
     def cmake_args(self):
         return [
-            # The find modules in cmake-modules/ provide the Geant4::Geant4 and
-            # Pythia8::Pythia8 targets that Code4hep links.
+            # The find modules in cmake-modules/ provide the Pythia8::Pythia8 targets that Code4hep links.
             self.define("CMAKE_MODULE_PATH", os.path.join(self.package_dir, "cmake-modules")),
             # compile_commands.json for clang-tidy and IDEs
             self.define("CMAKE_EXPORT_COMPILE_COMMANDS", True),
