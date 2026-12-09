@@ -1,0 +1,47 @@
+name: Build the stack with this pull request
+
+on:
+  pull_request:
+
+concurrency:
+  group: pr-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Installs the full stack as the c4h-dist image build does (install-stack.sh),
+  # but with this pull request's packages. Packages whose recipes are unchanged
+  # come from the binary cache; only the affected ones are built. Nothing is
+  # pushed.
+  build:
+    # forks have neither the images nor the cache
+    if: github.repository_owner == 'code4hep'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    container:
+      image: ghcr.io/code4hep/c4h-base:latest
+      # preinstalled host toolchains, removed to free disk space
+      volumes:
+        - /usr/share/dotnet:/host/dotnet
+        - /usr/local/lib/android:/host/android
+        - /opt/ghc:/host/ghc
+        - /opt/hostedtoolcache:/host/toolcache
+    steps:
+      - name: Free host disk space
+        run: rm -rf /host/dotnet/* /host/android/* /host/ghc/* /host/toolcache/*
+      - uses: actions/checkout@v7
+        with:
+          path: c4h-spack-packages
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/c4h-dist
+          path: c4h-dist
+      - name: Install the stack
+        env:
+          C4H_INSTALL_ARGS: --fail-fast --show-log-on-error -j4
+        run: |
+          # install-stack.sh clones the packages repository; the checked-out merge
+          # commit is detached, so give it a branch that the clone contains.
+          git -C c4h-spack-packages branch -f pr-test HEAD
+          export C4H_SPACK_PACKAGES_REPO=$GITHUB_WORKSPACE/c4h-spack-packages
+          export C4H_SPACK_PACKAGES_REF=pr-test
+          c4h-dist/scripts/install-stack.sh setup build check
