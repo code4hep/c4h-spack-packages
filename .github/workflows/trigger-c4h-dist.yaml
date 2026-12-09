@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     container: almalinux:9
     steps:
-      # Token from the GitHub App
+      # Token from the GitHub App (repository secrets C4H_APP_CLIENT_ID and
+      # C4H_APP_PRIVATE_KEY)
       - uses: actions/create-github-app-token@v3
         id: app-token
-        if: vars.C4H_APP_CLIENT_ID != ''
         with:
-          client-id: ${{ vars.C4H_APP_CLIENT_ID }}
+          client-id: ${{ secrets.C4H_APP_CLIENT_ID }}
           private-key: ${{ secrets.C4H_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: c4h-dist
