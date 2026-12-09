@@ -14,7 +14,7 @@ class C4hCommon(Package):
     git = "https://github.com/code4hep/c4h-common.git"
 
     version("main", branch="main")
-    version("2026-12-09", commit="314e6234191a20fea23793b149bf483dfb253415")
+    version("2026-12-09", commit="3a1daf3605d007ce4403cb85009f87fbd6a6fa2d")
 
     def install(self, spec, prefix):
         install_tree("bin", prefix.bin)
