@@ -1,0 +1,23 @@
+# Copyright Spack Project Developers. See COPYRIGHT file for details.
+#
+# SPDX-License-Identifier: (Apache-2.0 OR MIT)
+
+from spack_repo.builtin.build_systems.generic import Package
+
+from spack.package import *
+
+
+class C4hCommon(Package):
+    """Commands for Code4hep development areas: c4hinit, c4henv, c4hbuild, c4htest."""
+
+    homepage = "https://github.com/code4hep/c4h-common"
+    git = "https://github.com/code4hep/c4h-common.git"
+
+    version("main", branch="main")
+    version("2026-12-09", commit="314e6234191a20fea23793b149bf483dfb253415")
+
+    def install(self, spec, prefix):
+        install_tree("bin", prefix.bin)
+        install_tree("lib", prefix.lib)
+        install("c4hset.sh", prefix)
+        install("c4hset.csh", prefix)
