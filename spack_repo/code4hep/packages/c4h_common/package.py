@@ -14,6 +14,7 @@ class C4hCommon(Package):
     git = "https://github.com/code4hep/c4h-common.git"
 
     version("main", branch="main")
+    version("2026-12-11", commit="fec8b1dd3ba41013e325ce78cb33521e650c113b")
     version("2026-12-10", commit="cfb053c02d5a5180133c86a3e2b1415aa5ccdfbe")
     version("2026-12-09", commit="3a1daf3605d007ce4403cb85009f87fbd6a6fa2d")
 
