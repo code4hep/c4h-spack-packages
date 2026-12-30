@@ -59,14 +59,18 @@ class TritonClient(CMakePackage):
 
     # C++ standards of abseil-cpp and grpc:
     # - CMS builds abseil-cpp, protobuf and grpc with its own C++ standard (C++20).
-    # - In Spack, protobuf@32.1: and py-grpcio@1.71: force abseil-cpp cxxstd=17, and the grpc
-    #   recipe offers at most cxxstd=17.
-    # - The client itself is built with C++20 (cxxstd variant) on top of these C++17 libraries.
-    #   That is fine as long as abseil-cpp is built with C++17 or later, so that
-    #   absl::string_view / absl::optional are the std:: types and the ABI matches.
-    # Keep both pinned to cxxstd=17 until the builtin recipes allow 20.
+    # - In Spack, protobuf@32.1: and py-grpcio@1.71: force abseil-cpp cxxstd=17. Keep abseil-cpp
+    #   pinned to cxxstd=17 until the builtin recipes allow 20.
+    # - grpc (our recipe, which adds C++20 and C++23) is built with the same standard as the
+    #   client (cxxstd variant).
+    # - Building grpc and the client with C++20 or C++23 on top of abseil-cpp built with C++17 is
+    #   fine as long as abseil-cpp is built with C++17 or later, so that absl::string_view /
+    #   absl::optional are the std:: types and the ABI matches.
     depends_on("abseil-cpp@20260107.1 +shared cxxstd=17")
-    depends_on("grpc@1.84.1 +shared cxxstd=17")
+    depends_on("grpc@1.84.1 +shared")
+    for _std in ("17", "20", "23"):
+        depends_on(f"grpc cxxstd={_std}", when=f"cxxstd={_std}")
+    del _std
 
     depends_on("py-protobuf@6.32.1", type=("build", "run"))
     depends_on("py-grpcio@1.81.1", type=("build", "run"))

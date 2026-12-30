@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-# Extends the builtin recipe only to provide the grpc-proto sources, which triton-client needs.
+# Extends the builtin recipe to provide the grpc-proto sources, which triton-client needs, and
+# to allow building with C++20 and C++23.
 import os
 
 from spack_repo.builtin.packages.grpc.package import Grpc as BuiltinGrpc
@@ -11,6 +12,17 @@ from spack.package import *
 
 
 class Grpc(BuiltinGrpc):
+    # Replaces the builtin variant (values 11/14/17) to add C++20 and C++23. grpc 1.84.1 builds
+    # with both against abseil-cpp cxxstd=17, with the same warnings as with C++17. The exported
+    # CMake targets still require only cxx_std_17.
+    variant(
+        "cxxstd",
+        default="11",
+        values=("11", "14", "17", "20", "23"),
+        multi=False,
+        description="Use the specified C++ standard when building.",
+    )
+
     # The GitHub release archives contain third_party/grpc-proto (a git submodule) as an empty
     # directory. grpc's CMakeLists.txt downloads it only if the directory does not exist, so
     # the configuration fails because of missing .proto files (also in 1.85.0). Provide the
